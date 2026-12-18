@@ -20,7 +20,7 @@ dashboard rather than a generic template.
 
 - **Backend:** FastAPI + SQLite
 - **ML:** scikit-learn (Random Forest Regressor, Isolation Forest)
-- **AI insights:** Google Gemini (`gemini-2.0-flash-lite`) with an offline fallback
+- **AI insights:** Google Gemini (`gemini-3.5-flash-lite`) with an offline fallback
 - **Frontend:** Hand-written HTML / CSS / vanilla JS + Chart.js
 - **Deploy:** Docker, ready for Hugging Face Spaces (port 7860)
 
@@ -128,7 +128,7 @@ appliances and current prepaid balance, and the model predicts your usage,
 
    ```env
    GEMINI_API_KEY=your_key_here
-   GEMINI_MODEL=gemini-2.0-flash-lite
+   GEMINI_MODEL=gemini-3.5-flash-lite
    JWT_SECRET=change-this-to-a-long-random-string
    ```
 
