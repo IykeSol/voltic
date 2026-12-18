@@ -16,9 +16,9 @@
   <script>(function () { var t = localStorage.getItem('pm_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); })();</script>
   <!-- Typography uses the Inter / system-ui stack in base.css (no external fetch) -->
   <link rel="icon" href="/static/assets/logo.svg" />
-  <link rel="stylesheet" href="/static/css/base.css?v=2" />
-  <link rel="stylesheet" href="/static/css/dashboard.css?v=2" />
-  <script src="/static/js/chart.umd.min.js?v=2"></script>
+  <link rel="stylesheet" href="/static/css/base.css?v=3" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=3" />
+  <script src="/static/js/chart.umd.min.js?v=3"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -72,12 +72,30 @@
         </div>
         <div class="topbar-actions">
           <button class="btn btn-primary btn-sm" id="rechargeBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Recharge</button>
-          <button class="btn btn-sm" id="editProfileBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4L16 5l4 4L8 21H4z"/><path d="M13.5 7.5l3 3"/></svg> <span class="hide-sm">Edit meter</span></button>
-          <button class="btn btn-sm" id="exportCsv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg> <span class="hide-sm">CSV</span></button>
-          <button class="btn btn-sm" id="exportPdf"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> <span class="hide-sm">PDF</span></button>
-          <button class="icon-btn" id="refreshBtn" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
-          <button class="icon-btn" id="themeToggle" title="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button class="btn btn-sm desk-only" id="editProfileBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4L16 5l4 4L8 21H4z"/><path d="M13.5 7.5l3 3"/></svg> <span class="hide-sm">Edit meter</span></button>
+          <button class="btn btn-sm desk-only" id="exportCsv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg> <span class="hide-sm">CSV</span></button>
+          <button class="btn btn-sm desk-only" id="exportPdf"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> <span class="hide-sm">PDF</span></button>
+          <button class="icon-btn desk-only" id="refreshBtn" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+          <button class="icon-btn desk-only" id="themeToggle" title="Toggle theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button class="icon-btn more-btn" id="moreBtn" aria-label="More actions" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
         </div>
+      </div>
+
+      <!-- Phone action sheet -->
+      <div class="sheet-backdrop" id="moreBackdrop"></div>
+      <div class="action-sheet" id="moreMenu" role="menu" aria-label="More actions">
+        <div class="sheet-grip"></div>
+        <div class="sheet-user">
+          <div class="avatar" id="sheetAvatar">U</div>
+          <div class="meta"><div class="n" id="sheetName">User</div><div class="e" id="sheetEmail">—</div></div>
+        </div>
+        <button class="sheet-item" data-act="edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-4L16 5l4 4L8 21H4z"/><path d="M13.5 7.5l3 3"/></svg> Edit meter</button>
+        <button class="sheet-item" data-act="simulate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> Simulate an event</button>
+        <button class="sheet-item" data-act="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg> Download CSV</button>
+        <button class="sheet-item" data-act="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> Download PDF report</button>
+        <button class="sheet-item" data-act="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg> Refresh data</button>
+        <button class="sheet-item" data-act="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg> Switch light / dark</button>
+        <button class="sheet-item danger" data-act="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Sign out</button>
       </div>
 
       <div class="content">
@@ -166,7 +184,10 @@
           <div class="card panel" id="sec-anomalies">
             <div class="panel-head">
               <div><h3>Detected anomalies</h3><div class="sub">Isolation Forest over recent readings</div></div>
-              <span class="pill amber"><span class="dot"></span> <span id="anomalyCount">0</span> flagged</span>
+              <div class="panel-actions">
+                <span class="pill amber"><span class="dot"></span> <span id="anomalyCount">0</span> flagged</span>
+                <button class="btn btn-sm" id="simulateBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> Simulate</button>
+              </div>
             </div>
             <div class="alert-list" id="anomalyList"></div>
           </div>
@@ -195,6 +216,53 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Phone bottom navigation -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Sections">
+    <button class="bn-item active" data-section="sec-overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Overview</span></button>
+    <button class="bn-item" data-section="sec-forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg><span>Forecast</span></button>
+    <button class="bn-item" data-section="sec-anomalies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Alerts</span><i class="bn-badge" id="bnAlertBadge" hidden></i></button>
+    <button class="bn-item" data-section="sec-recharges"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg><span>Budget</span></button>
+    <button class="bn-item" data-section="sec-insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 17l-1.9-5.3L5 9.8l5.1-1.9z"/></svg><span>AI</span></button>
+  </nav>
+
+  <!-- Simulate event modal -->
+  <div class="modal-overlay" id="simulateModal">
+    <div class="modal-card" style="max-width:440px">
+      <div class="modal-head">
+        <h2>Simulate an event</h2>
+        <p>Add an unusual reading to your meter to see how Voltic detects it. It uses real balance, like the real thing would.</p>
+      </div>
+      <form id="simulateForm">
+        <div class="modal-body">
+          <div class="sim-options">
+            <label class="sim-opt">
+              <input type="radio" name="simKind" value="night" checked />
+              <span class="sim-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+              <span class="sim-txt"><b>Night usage</b><small>AC left running in the early hours</small></span>
+            </label>
+            <label class="sim-opt">
+              <input type="radio" name="simKind" value="spike" />
+              <span class="sim-ico red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg></span>
+              <span class="sim-txt"><b>Consumption spike</b><small>AC and washer at full load this hour</small></span>
+            </label>
+            <label class="sim-opt">
+              <input type="radio" name="simKind" value="fault" />
+              <span class="sim-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
+              <span class="sim-txt"><b>Appliance fault</b><small>Fridge compressor drawing heavily</small></span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-error" id="simulateError"></div>
+        <div class="modal-foot sim-foot">
+          <button type="button" class="btn btn-ghost btn-sm" id="simulateClear">Clear simulated</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="simulateCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="simulateSubmit">Trigger event</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -283,8 +351,8 @@
     </div>
   </div>
 
-  <script src="/static/js/api.js?v=2"></script>
-  <script src="/static/js/charts.js?v=2"></script>
-  <script src="/static/js/dashboard.js?v=2"></script>
+  <script src="/static/js/api.js?v=3"></script>
+  <script src="/static/js/charts.js?v=3"></script>
+  <script src="/static/js/dashboard.js?v=3"></script>
 </body>
 </html>

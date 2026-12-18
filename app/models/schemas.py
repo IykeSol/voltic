@@ -75,3 +75,15 @@ class ProfileRequest(BaseModel):
 
 class RechargeRequest(BaseModel):
     amount: float = Field(..., gt=0, le=10_000_000)
+
+
+class SimulateEventRequest(BaseModel):
+    kind: str = Field(..., description="night, spike or fault")
+
+    @field_validator("kind")
+    @classmethod
+    def _valid_kind(cls, v: str) -> str:
+        v = v.strip().lower()
+        if v not in {"night", "spike", "fault"}:
+            raise ValueError("kind must be night, spike or fault")
+        return v

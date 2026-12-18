@@ -21,6 +21,9 @@ function renderUser() {
   setText("userName", u.full_name || "User");
   setText("userEmail", u.email || "");
   setText("userAvatar", initials(u.full_name));
+  setText("sheetName", u.full_name || "User");
+  setText("sheetEmail", u.email || "");
+  setText("sheetAvatar", initials(u.full_name));
   setText("meterSub", `Meter ${u.meter_id || "—"}`);
 }
 
@@ -240,6 +243,12 @@ function renderAnomalies() {
   const a = state.anomalies;
   const list = document.getElementById("anomalyList");
   setText("anomalyCount", String(a.count || 0));
+  const badge = document.getElementById("bnAlertBadge");
+  if (badge) {
+    const n = a.count || 0;
+    badge.hidden = n === 0;
+    badge.textContent = n > 9 ? "9+" : String(n);
+  }
   if (!a.anomalies || !a.anomalies.length) {
     list.innerHTML = `<div class="empty-state">No anomalies in your estimated usage. Detection sharpens as your real pattern builds up.</div>`;
     return;
@@ -248,7 +257,7 @@ function renderAnomalies() {
     <div class="alert ${x.severity}">
       <span class="sev"></span>
       <div class="body">
-        <div class="t">${esc(x.type)} <span class="pill ${x.severity === "high" ? "red" : "amber"}"><span class="dot"></span>${x.severity}</span></div>
+        <div class="t"><span class="tt">${esc(x.type)}</span>${x.simulated ? ' <span class="tag-sim">Simulated</span>' : ""} <span class="pill ${x.severity === "high" ? "red" : "amber"}"><span class="dot"></span>${x.severity}</span></div>
         <div class="m">${esc(x.message)}</div>
         <div class="ts">${esc(x.timestamp)} · ${fmt(x.units, 2)} kWh (≈${fmt(x.deviation_pct, 0)}% above norm)</div>
       </div>
@@ -397,6 +406,114 @@ async function submitRecharge(e) {
   }
 }
 
+/* ---------- Simulate event ---------- */
+function openSimulate() {
+  if (!state.profile) { openSetup(null); return; }
+  document.getElementById("simulateError").textContent = "";
+  closeSheet();
+  showModal("simulateModal");
+}
+
+async function submitSimulate(e) {
+  e.preventDefault();
+  const err = document.getElementById("simulateError");
+  const btn = document.getElementById("simulateSubmit");
+  err.textContent = "";
+  const picked = document.querySelector('input[name="simKind"]:checked');
+  const kind = picked ? picked.value : "night";
+  btn.disabled = true;
+  try {
+    const res = await API.post("/usage/simulate", { kind });
+    hideModal("simulateModal");
+    const at = `${res.date} ${String(res.hour).padStart(2, "0")}:00`;
+    toast(`${res.label} added at ${at} — used ${fmt(res.kwh, 1)} kWh (${naira(res.cost)})`);
+    await loadAll();
+    scrollToSection("sec-anomalies");
+  } catch (e2) {
+    err.textContent = e2.message || "Could not simulate the event";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function clearSimulated() {
+  const err = document.getElementById("simulateError");
+  err.textContent = "";
+  try {
+    const res = await API.post("/usage/simulate/clear", {});
+    hideModal("simulateModal");
+    toast(res.removed ? `Removed ${res.removed} simulated event${res.removed === 1 ? "" : "s"}` : "No simulated events to remove");
+    if (res.removed) await loadAll();
+  } catch (e2) {
+    err.textContent = e2.message || "Could not clear events";
+  }
+}
+
+/* ---------- Phone action sheet ---------- */
+function openSheet() {
+  document.getElementById("moreMenu").classList.add("open");
+  document.getElementById("moreBackdrop").classList.add("show");
+  document.getElementById("moreBtn").setAttribute("aria-expanded", "true");
+}
+function closeSheet() {
+  const m = document.getElementById("moreMenu");
+  if (!m) return;
+  m.classList.remove("open");
+  document.getElementById("moreBackdrop").classList.remove("show");
+  document.getElementById("moreBtn").setAttribute("aria-expanded", "false");
+}
+function onSheetAction(act) {
+  closeSheet();
+  if (act === "edit") openSetup(state.profile);
+  else if (act === "simulate") openSimulate();
+  else if (act === "csv") downloadAuthed("/export/csv", "usage.csv");
+  else if (act === "pdf") downloadAuthed("/export/pdf", "report.pdf");
+  else if (act === "refresh") { if (state.profile) { loadAll(); toast("Refreshed"); } }
+  else if (act === "theme") { Theme.toggle(); renderCharts(); renderHeatmap(); renderAppliances(); }
+  else if (act === "logout") { API.clear(); window.location.href = "/login"; }
+}
+
+/* ---------- Section navigation (sidebar + bottom nav) ---------- */
+let _navLockUntil = 0;
+function setActiveSection(id) {
+  document.querySelectorAll(".nav-item[data-section], .bn-item[data-section]").forEach((n) =>
+    n.classList.toggle("active", n.dataset.section === id));
+}
+function scrollToSection(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  setActiveSection(id);
+  _navLockUntil = Date.now() + 900; // don't let scroll-spy fight the smooth scroll
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function wireScrollSpy() {
+  const ids = ["sec-overview", "sec-forecast", "sec-insights", "sec-appliances",
+               "sec-heatmap", "sec-anomalies", "sec-recharges"];
+  // Sections without their own bottom-nav tab light up the nearest one.
+  const alias = { "sec-appliances": "sec-forecast", "sec-heatmap": "sec-forecast" };
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (Date.now() < _navLockUntil) return;
+    const line = 120;
+    let current = ids[0];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top - line <= 0) current = id;
+    }
+    // At the very bottom, the last section wins even if it is short.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = "sec-recharges";
+    const bnId = alias[current] || current;
+    document.querySelectorAll(".bn-item[data-section]").forEach((n) =>
+      n.classList.toggle("active", n.dataset.section === bnId));
+    document.querySelectorAll(".nav-item[data-section]").forEach((n) =>
+      n.classList.toggle("active", n.dataset.section === current));
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+}
+
 /* ---------- Modal helpers ---------- */
 function showModal(id) { document.getElementById(id).classList.add("show"); }
 function hideModal(id) { document.getElementById(id).classList.remove("show"); }
@@ -471,15 +588,26 @@ function wireActions() {
       ov.classList.remove("show");
     }));
 
-  // Sidebar nav smooth-scroll to sections.
-  document.querySelectorAll(".nav-item[data-section]").forEach((it) =>
+  // Sidebar + bottom nav smooth-scroll to sections.
+  document.querySelectorAll(".nav-item[data-section], .bn-item[data-section]").forEach((it) =>
     it.addEventListener("click", () => {
-      document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
-      it.classList.add("active");
-      const target = document.getElementById(it.dataset.section);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToSection(it.dataset.section);
       closeDrawer();
     }));
+  wireScrollSpy();
+
+  // Simulate event
+  document.getElementById("simulateBtn").addEventListener("click", openSimulate);
+  document.getElementById("simulateForm").addEventListener("submit", submitSimulate);
+  document.getElementById("simulateCancel").addEventListener("click", () => hideModal("simulateModal"));
+  document.getElementById("simulateClear").addEventListener("click", clearSimulated);
+
+  // Phone "more" action sheet
+  document.getElementById("moreBtn").addEventListener("click", openSheet);
+  document.getElementById("moreBackdrop").addEventListener("click", closeSheet);
+  document.querySelectorAll("#moreMenu .sheet-item").forEach((b) =>
+    b.addEventListener("click", () => onSheetAction(b.dataset.act)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 }
 
 /* ---------- tiny DOM helpers ---------- */

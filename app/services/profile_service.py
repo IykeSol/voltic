@@ -113,6 +113,20 @@ def add_recharge(meter_id: str, amount: float) -> float | None:
     return new_balance
 
 
+def deduct(meter_id: str, amount: float) -> float | None:
+    """Take an amount off the (already settled) balance, never below zero."""
+    prof = get_profile(meter_id)
+    if not prof:
+        return None
+    new_balance = max(0.0, round(float(prof["balance"]) - float(amount), 4))
+    with get_conn() as conn:
+        conn.execute(
+            "UPDATE meter_profiles SET balance=?, balance_ts=? WHERE meter_id=?",
+            (new_balance, datetime.utcnow().isoformat(), meter_id),
+        )
+    return round(new_balance, 2)
+
+
 def get_recharges(meter_id: str, limit: int = 20) -> list[dict]:
     with get_conn() as conn:
         rows = conn.execute(

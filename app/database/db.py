@@ -64,7 +64,18 @@ CREATE TABLE IF NOT EXISTS predictions (
     payload    TEXT
 );
 
+CREATE TABLE IF NOT EXISTS simulated_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    meter_id   TEXT    NOT NULL,
+    date       TEXT    NOT NULL,
+    hour       INTEGER NOT NULL,
+    kind       TEXT    NOT NULL,
+    kwh        REAL    NOT NULL,
+    created_at TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_recharge_meter ON recharge_history(meter_id);
+CREATE INDEX IF NOT EXISTS idx_simevents_meter ON simulated_events(meter_id, date);
 """
 
 DEMO_METER = "MTR-DEMO"

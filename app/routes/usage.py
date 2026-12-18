@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from app.models.schemas import SimulateEventRequest
 
 from app.services import (
     analytics_service,
     anomaly_service,
     appliance_service,
     budget_service,
+    event_service,
     forecast_service,
 )
 from app.utils.security import get_current_user
@@ -59,3 +62,16 @@ def appliances(user: dict = Depends(get_current_user)):
 @router.get("/budget")
 def budget(user: dict = Depends(get_current_user)):
     return budget_service.recommend(user["meter_id"])
+
+
+@router.post("/simulate")
+def simulate_event(req: SimulateEventRequest, user: dict = Depends(get_current_user)):
+    result = event_service.simulate(user["meter_id"], req.kind)
+    if result is None:
+        raise HTTPException(status_code=400, detail="Set up your meter first")
+    return result
+
+
+@router.post("/simulate/clear")
+def clear_simulated(user: dict = Depends(get_current_user)):
+    return {"removed": event_service.clear_simulated(user["meter_id"])}

@@ -57,6 +57,11 @@ def detect(meter_id: str, days: int = 21, limit: int = 25) -> dict:
     flagged = df[(df["flag"] == 1) & (df["units_z"] > 0)].copy()
     flagged = flagged.sort_values("timestamp", ascending=False).head(limit)
 
+    from app.services import event_service
+
+    sim_slots = {(e["date"], int(e["hour"]))
+                 for e in event_service.simulated_events(meter_id, str(df["date"].min()))}
+
     items = []
     for _, row in flagged.iterrows():
         z = float(row["units_z"])
@@ -72,6 +77,7 @@ def detect(meter_id: str, days: int = 21, limit: int = 25) -> dict:
             "severity": severity,
             "type": kind,
             "message": message,
+            "simulated": (row["date"], int(row["hour"])) in sim_slots,
         })
 
     return {"available": True, "anomalies": items, "count": len(items),
