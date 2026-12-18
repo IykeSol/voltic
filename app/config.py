@@ -37,7 +37,7 @@ class Settings:
 
     # Gemini
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash-lite")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     # Billing assumptions (Naira per kWh) used for balance / budget maths.
     DEFAULT_TARIFF = float(os.getenv("DEFAULT_TARIFF", "68.0"))
