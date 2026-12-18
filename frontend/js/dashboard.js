@@ -90,11 +90,19 @@ function renderSummary() {
   setText("kpiBalanceFoot", `${fmt(unitsLeft, 3)} kWh left · ≈ ${naira(s.avg_daily_cost)}/day`);
 
   setText("kpiExhaust", f.recharge_exhaustion_date);
-  setText("kpiExhaustFoot", `${coverText(f.days_until_exhaustion)} of cover left`);
+  setText("kpiExhaustFoot", isEmpty(f)
+    ? "Balance used up — recharge now"
+    : `${coverText(f.days_until_exhaustion)} of cover left`);
 
   const spikePct = Math.round((f.spike_probability || 0) * 100);
   setHtml("kpiSpike", `${spikePct}<small>%</small>`);
   setText("kpiSpikeFoot", `Peak hour ${s.peak_hour_label}`);
+}
+
+// True when the meter has no credit left.
+function isEmpty(f) {
+  const bal = state.summary ? Number(state.summary.remaining_balance || 0) : 1;
+  return bal <= 0.005 || Number(f.days_until_exhaustion || 0) <= 0;
 }
 
 // Human wording for a (possibly fractional) number of days.
@@ -154,7 +162,10 @@ function renderSmartAlerts() {
   if (!wrap) return;
   const alerts = [];
 
-  if (f.days_until_exhaustion <= 4)
+  if (isEmpty(f))
+    alerts.push(["high", "Balance used up",
+      "Your prepaid balance has run out. Recharge to keep the lights on."]);
+  else if (f.days_until_exhaustion <= 4)
     alerts.push(["high", "Recharge soon",
       `Balance likely runs out in ${coverText(f.days_until_exhaustion)} (around ${f.recharge_exhaustion_date}).`]);
 
