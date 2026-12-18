@@ -22,7 +22,8 @@ class Settings:
     ROOT_DIR = ROOT_DIR
     DATA_PATH = ROOT_DIR / "dataset" / "prepaid_meter_dataset.csv"
     MODEL_DIR = ROOT_DIR / "trained_models"
-    DB_PATH = ROOT_DIR / "app" / "database" / "meter.db"
+    # Serverless hosts (Vercel) only allow writes under /tmp; use Turso there for persistence.
+    DB_PATH = (Path("/tmp") / "meter.db") if os.getenv("VERCEL") else (ROOT_DIR / "app" / "database" / "meter.db")
     FRONTEND_DIR = ROOT_DIR / "frontend"
 
     # Turso / LibSQL (Persistent Cloud SQLite)

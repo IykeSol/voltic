@@ -220,3 +220,14 @@ models at build time, so the container is fully self-contained.
 
 - This tool produces model-based estimates for guidance only.
 - SQLite and generated artifacts are recreated automatically if deleted.
+
+## Deploying to Vercel
+
+The repo is ready for Vercel's FastAPI support (`pyproject.toml` points Vercel at `app.main:app`).
+
+1. Import `IykeSol/voltic` at https://vercel.com/new (FastAPI is detected automatically).
+2. Add environment variables:
+   - `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`: needed for persistent accounts and data. Without them the app falls back to SQLite in `/tmp`, which resets whenever the function cold-starts.
+   - `JWT_SECRET`: any long random string.
+   - `GEMINI_API_KEY` (optional): enables AI insights.
+3. Deploy. Pushes to `main` redeploy automatically.
