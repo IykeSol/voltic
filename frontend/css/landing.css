@@ -122,12 +122,13 @@
 .lp-footer .brand { font-size: 14px; color: var(--muted); }
 
 @media (max-width: 880px) {
-  .lp-hero-grid, .preview-grid { grid-template-columns: 1fr; }
-  .feat-grid, .lp-kpis { grid-template-columns: 1fr 1fr; }
+  .lp-hero-grid, .preview-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp-hero-grid > *, .preview-grid > * { min-width: 0; }
+  .feat-grid, .lp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lp-hero h1 { font-size: 38px; }
   .lp-nav-links { display: none; }
   .lp-footer { flex-direction: column; gap: 14px; }
 }
 @media (max-width: 520px) {
-  .feat-grid, .lp-kpis, .lp-hero-meta { grid-template-columns: 1fr; gap: 12px; }
+  .feat-grid, .lp-kpis, .lp-hero-meta { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

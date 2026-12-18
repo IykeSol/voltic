@@ -117,12 +117,18 @@ def forecast(meter_id: str, horizon: int = 7) -> dict:
 
     # Recharge exhaustion: walk the balance down using the forecast.
     avg_future_cost = np.mean([d["predicted_cost"] for d in next_days]) or 1.0
-    remaining, day_counter, exhaustion_date = balance, 0, None
-    while remaining > 0 and day_counter < 120:
-        cost = next_days[day_counter]["predicted_cost"] if day_counter < len(next_days) else avg_future_cost
+    # Counts part-days too, so a balance that lasts a few hours runs out "today".
+    remaining, days_left = max(float(balance), 0.0), 0.0
+    while remaining > 0 and days_left < 120:
+        idx = int(days_left)
+        cost = next_days[idx]["predicted_cost"] if idx < len(next_days) else avg_future_cost
+        cost = max(float(cost), 1e-6)
+        if remaining <= cost:
+            days_left += remaining / cost
+            break
         remaining -= cost
-        day_counter += 1
-    exhaustion_date = (last_date + timedelta(days=day_counter)).strftime("%Y-%m-%d")
+        days_left += 1
+    exhaustion_date = (last_date + timedelta(days=days_left)).strftime("%Y-%m-%d")
 
     return {
         "available": True,
@@ -130,7 +136,7 @@ def forecast(meter_id: str, horizon: int = 7) -> dict:
         "next_days": next_days,
         "next7_total_kwh": round(sum(d["predicted_kwh"] for d in next_days), 1),
         "recharge_exhaustion_date": exhaustion_date,
-        "days_until_exhaustion": day_counter,
+        "days_until_exhaustion": round(days_left, 1),
         "spike_probability": _spike_probability(df),
         "history_tail": [
             {"date": d, "kwh": round(float(v), 2)} for d, v in daily_hist.tail(14).items()

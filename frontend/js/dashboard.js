@@ -86,12 +86,23 @@ function renderSummary() {
   const unitsLeft = (Number(s.remaining_balance || 0) / currentTariff());
   setText("kpiBalanceFoot", `${fmt(unitsLeft, 3)} kWh left · ≈ ${naira(s.avg_daily_cost)}/day`);
 
-  setText("kpiExhaust", s.predicted_exhaustion_date);
-  setText("kpiExhaustFoot", `~${f.days_until_exhaustion} days of cover left`);
+  setText("kpiExhaust", f.recharge_exhaustion_date);
+  setText("kpiExhaustFoot", `${coverText(f.days_until_exhaustion)} of cover left`);
 
   const spikePct = Math.round((f.spike_probability || 0) * 100);
   setHtml("kpiSpike", `${spikePct}<small>%</small>`);
   setText("kpiSpikeFoot", `Peak hour ${s.peak_hour_label}`);
+}
+
+// Human wording for a (possibly fractional) number of days.
+function coverText(days) {
+  const d = Number(days || 0);
+  if (d < 1) {
+    const hrs = Math.max(1, Math.round(d * 24));
+    return `about ${hrs} hour${hrs === 1 ? "" : "s"}`;
+  }
+  const r = Math.round(d * 10) / 10;
+  return `about ${r} day${r === 1 ? "" : "s"}`;
 }
 
 function nairaLive(n) {
@@ -142,7 +153,7 @@ function renderSmartAlerts() {
 
   if (f.days_until_exhaustion <= 4)
     alerts.push(["high", "Recharge soon",
-      `Balance likely runs out in about ${f.days_until_exhaustion} days (around ${f.recharge_exhaustion_date}).`]);
+      `Balance likely runs out in ${coverText(f.days_until_exhaustion)} (around ${f.recharge_exhaustion_date}).`]);
 
   const nightHit = (a.anomalies || []).some((x) => x.type === "Night usage");
   if (nightHit)

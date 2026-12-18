@@ -2,14 +2,23 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <script>
+    // Keep the layout fixed on iPhone: block pinch and double-tap zoom.
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) {
+      document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    document.addEventListener("touchmove", function (e) {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  </script>
   <title>Dashboard · Voltic</title>
   <script>(function () { var t = localStorage.getItem('pm_theme') || 'dark'; document.documentElement.setAttribute('data-theme', t); })();</script>
   <!-- Typography uses the Inter / system-ui stack in base.css (no external fetch) -->
   <link rel="icon" href="/static/assets/logo.svg" />
-  <link rel="stylesheet" href="/static/css/base.css" />
-  <link rel="stylesheet" href="/static/css/dashboard.css" />
-  <script src="/static/js/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/base.css?v=2" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=2" />
+  <script src="/static/js/chart.umd.min.js?v=2"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -274,8 +283,8 @@
     </div>
   </div>
 
-  <script src="/static/js/api.js"></script>
-  <script src="/static/js/charts.js"></script>
-  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/api.js?v=2"></script>
+  <script src="/static/js/charts.js?v=2"></script>
+  <script src="/static/js/dashboard.js?v=2"></script>
 </body>
 </html>
